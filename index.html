@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="GitHub Profile Explorer - Search any GitHub user and view profile details, repositories, stats with modern UI and theme toggle.">
+  <title>GitHub Profile Explorer | Portfolio Project</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2358a6ff'%3E%3Cpath d='M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.26.82-.58 0-.287-.01-1.05-.015-2.06-3.338.726-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.082-.73.082-.73 1.205.085 1.838 1.237 1.838 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.468-2.38 1.235-3.22-.123-.3-.535-1.52.117-3.16 0 0 1.008-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.29-1.552 3.297-1.23 3.297-1.23.653 1.64.24 2.86.118 3.16.768.84 1.233 1.91 1.233 3.22 0 4.61-2.804 5.62-5.476 5.92.43.37.824 1.102.824 2.22 0 1.602-.015 2.894-.015 3.287 0 .32.216.694.825.577C20.565 21.795 24 17.3 24 12c0-6.63-5.37-12-12-12z'/%3E%3C/svg%3E">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    :root {
+      --bg-body: #0d1117;
+      --bg-surface: #161b22;
+      --bg-card: #0d1117;
+      --border: #30363d;
+      --text-primary: #c9d1d9;
+      --text-secondary: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --btn-bg: #21262d;
+      --btn-hover: #30363d;
+      --error-bg: rgba(248, 81, 73, 0.1);
+      --error-border: #f85149;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    body.light {
+      --bg-body: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --border: #d0d7de;
+      --text-primary: #1f2328;
+      --text-secondary: #57606a;
+      --accent: #0969da;
+      --accent-hover: #218bff;
+      --btn-bg: #f3f4f6;
+      --btn-hover: #eaeef2;
+      --error-bg: #ffebe9;
+      --error-border: #cf222e;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* header */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, var(--accent), #a371f7);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    .sub {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* search box */
+    .search-section {
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 60px;
+      padding: 0.4rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0.8rem 1.2rem;
+      font-size: 1rem;
+      color: var(--text-primary);
+      outline: none;
+      font-weight: 500;
+      min-width: 160px;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 50px;
+      padding: 0.7rem 1.6rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .search-btn:hover {
+      background: var(--accent-hover);
+      transform: scale(0.98);
+    }
+
+    /* theme toggle inside header */
+    .theme-toggle-wrapper {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .theme-btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* loading */
+    .loading {
+      text-align: center;
+      padding: 2.5rem;
+      display: none;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* error */
+    .error-card {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-radius: 20px;
+      padding: 1.2rem;
+      text-align: center;
+      max-width: 500px;
+      margin: 1.5rem auto;
+      display: none;
+      color: var(--error-border);
+      font-weight: 500;
+    }
+
+    /* profile card */
+    .profile-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 1.8rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      background: var(--bg-card);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .profile-info h2 {
+      font-size: 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .username-link {
+      color: var(--accent);
+      font-size: 1rem;
+      font-weight: 400;
+      text-decoration: none;
+    }
+
+    .bio {
+      color: var(--text-secondary);
+      margin: 0.6rem 0;
+      max-width: 500px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      margin: 1.2rem 0 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+    }
+
+    .profile-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--btn-bg);
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-top: 0.8rem;
+      border: 1px solid var(--border);
+    }
+
+    .profile-link-btn:hover {
+      background: var(--btn-hover);
+      color: var(--accent);
+    }
+
+    /* repos */
+    .repos-section {
+      margin-top: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .repos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.3rem;
+    }
+
+    .repo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.2rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .repo-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .repo-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+      word-break: break-word;
+      text-decoration: none;
+    }
+
+    .repo-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin: 0.5rem 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .repo-meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    /* footer */
+    .footer {
+      margin-top: 3rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      padding: 1.8rem 1rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer p {
+      font-size: 0.8rem;
+    }
+
+    /* responsive */
+    @media (max-width: 640px) {
+      body { padding: 1rem; }
+      .profile-header { flex-direction: column; text-align: center; }
+      .stats { justify-content: center; }
+      .search-section { border-radius: 28px; }
+      .header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="theme-toggle-wrapper">
+    <button id="themeToggleBtn" class="theme-btn">🌙 Dark Mode</button>
+  </div>
+
+  <div class="header">
+    <h1>📁 GitHub Profile Explorer</h1>
+    <div class="sub">Search any GitHub user — view profile, repositories, stats & more</div>
+  </div>
+
+  <div class="search-section">
+    <input type="text" id="usernameInput" class="search-input" placeholder="e.g., octocat, google, Code-art-by-younas" autocomplete="off">
+    <button id="searchBtn" class="search-btn">
+      <span>🔍</span> Search
+    </button>
+  </div>
+
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Fetching GitHub profile...</p>
+  </div>
+
+  <div id="errorMsg" class="error-card"></div>
+  <div id="profileContainer" style="display: none;"></div>
+
+  <footer class="footer">
+  <div class="footer-links">
+    <a href="mailto:codewithyounas@gmail.com" target="_blank">
+      <i class="fas fa-envelope"></i> codewithyounas@gmail.com
+    </a>
+    <a href="https://linkedin.com/in/muhammad-younas-670a97380" target="_blank" rel="noopener">
+      <i class="fab fa-linkedin"></i> LinkedIn
+    </a>
+    <a href="https://github.com/Code-art-by-younas" target="_blank" rel="noopener">
+      <i class="fab fa-github"></i> GitHub
+    </a>
+  </div>
+  <p>© 2026 Muhammad Younas — GitHub Profile Explorer | Built with GitHub REST API</p>
+</footer>
+</div>
+
+<script>
+  (function() {
+    // DOM elements
+    const usernameInput = document.getElementById('usernameInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const loadingDiv = document.getElementById('loading');
+    const errorDiv = document.getElementById('errorMsg');
+    const profileContainer = document.getElementById('profileContainer');
+
+    // Helper UI
+    function showLoading(show) {
+      loadingDiv.style.display = show ? 'block' : 'none';
+    }
+    function showError(msg) {
+      errorDiv.textContent = msg;
+      errorDiv.style.display = 'block';
+      profileContainer.style.display = 'none';
+    }
+    function hideError() {
+      errorDiv.style.display = 'none';
+    }
+    function clearProfile() {
+      profileContainer.style.display = 'none';
+      profileContainer.innerHTML = '';
+    }
+
+    // fetch GitHub user + repos with rate limit handling
+    async function fetchGitHubData(username) {
+      const userUrl = `https://api.github.com/users/${encodeURIComponent(username)}`;
+      const reposUrl = `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=6`;
+
+      try {
+        // parallel requests
+        const [userRes, reposRes] = await Promise.all([
+          fetch(userUrl),
+          fetch(reposUrl)
+        ]);
+
+        // check rate limit on user response (common)
+        if (userRes.status === 403 && userRes.headers.get('X-RateLimit-Remaining') === '0') {
+          const resetSeconds = userRes.headers.get('X-RateLimit-Reset');
+          let resetDate = 'few minutes';
+          if (resetSeconds) {
+            const resetTime = new Date(parseInt(resetSeconds) * 1000);
+            resetDate = resetTime.toLocaleTimeString();
+          }
+          throw new Error(`⚠️ GitHub API rate limit exceeded. Try again after ${resetDate}. Using a token increases limit.`);
+        }
+
+        if (!userRes.ok) {
+          if (userRes.status === 404) throw new Error(`❌ User "${username}" not found. Check spelling.`);
+          throw new Error(`GitHub API error (${userRes.status}). Please retry.`);
+        }
+
+        const userData = await userRes.json();
+        let reposData = [];
+        if (reposRes.ok) {
+          reposData = await reposRes.json();
+        }
+        return { user: userData, repos: reposData };
+      } catch (err) {
+        console.error(err);
+        throw err;
+      }
+    }
+
+    // format join date
+    function formatDate(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    // render profile + repos
+    function renderProfile(data) {
+      const { user, repos } = data;
+      // build stats
+      const statsHtml = `
+        <div class="stats">
+          <div class="stat"><span class="stat-number">${user.public_repos}</span><span class="stat-label">Repos</span></div>
+          <div class="stat"><span class="stat-number">${user.followers}</span><span class="stat-label">Followers</span></div>
+          <div class="stat"><span class="stat-number">${user.following}</span><span class="stat-label">Following</span></div>
+          <div class="stat"><span class="stat-number">${user.public_gists || 0}</span><span class="stat-label">Gists</span></div>
+        </div>
+      `;
+
+      // profile card
+      const profileHtml = `
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="avatar">
+              <img src="${user.avatar_url}" alt="${user.login}'s avatar">
+            </div>
+            <div class="profile-info">
+              <h2>${user.name || user.login} 
+                <a href="${user.html_url}" target="_blank" class="username-link">@${user.login}</a>
+              </h2>
+              ${user.bio ? `<div class="bio">📌 ${user.bio}</div>` : ''}
+              <div>📍 ${user.location || 'Location not set'} &nbsp;|&nbsp; 🗓️ Joined ${formatDate(user.created_at)}</div>
+              ${user.blog ? `<div>🌐 <a href="${user.blog}" target="_blank" style="color:var(--accent);">${user.blog}</a></div>` : ''}
+              ${statsHtml}
+              <a href="${user.html_url}" target="_blank" class="profile-link-btn">
+                <span>🔗</span> View GitHub Profile
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="repos-section">
+          <div class="section-title">
+            <span>📚</span> Latest Repositories (top 6)
+          </div>
+          <div class="repos-grid" id="reposGrid"></div>
+        </div>
+      `;
+
+      profileContainer.innerHTML = profileHtml;
+      // render repos
+      const reposGrid = document.getElementById('reposGrid');
+      if (repos && repos.length > 0) {
+        reposGrid.innerHTML = repos.map(repo => `
+          <div class="repo-card">
+            <a href="${repo.html_url}" target="_blank" class="repo-name">📁 ${repo.name}</a>
+            <div class="repo-desc">${repo.description || 'No description provided'}</div>
+            <div class="repo-meta">
+              <span>⭐ ${repo.stargazers_count}</span>
+              <span>🍴 ${repo.forks_count}</span>
+              <span>🔄 ${repo.language || 'N/A'}</span>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        reposGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; background:var(--bg-surface); border-radius:24px;">✨ No public repositories found for this user.</div>`;
+      }
+      profileContainer.style.display = 'block';
+    }
+
+    // main search handler
+    async function searchUser(username) {
+      if (!username || username.trim() === '') {
+        showError('Please enter a GitHub username.');
+        return false;
+      }
+      hideError();
+      clearProfile();
+      showLoading(true);
+      try {
+        const result = await fetchGitHubData(username.trim());
+        if (result) {
+          renderProfile(result);
+          showLoading(false);
+          return true;
+        }
+      } catch (err) {
+        showLoading(false);
+        showError(err.message || 'Failed to fetch user data. Check network or try again.');
+        return false;
+      }
+      return false;
+    }
+
+    // event listeners
+    searchBtn.addEventListener('click', () => {
+      const value = usernameInput.value.trim();
+      if (value) searchUser(value);
+      else showError('Please enter a GitHub username.');
+    });
+
+    usernameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const value = usernameInput.value.trim();
+        if (value) searchUser(value);
+        else showError('Please enter a GitHub username.');
+      }
+    });
+
+    // DARK / LIGHT MODE with local storage
+    const themeBtn = document.getElementById('themeToggleBtn');
+    let isDark = true;
+
+    function applyTheme() {
+      if (isDark) {
+        document.body.classList.remove('light');
+        themeBtn.innerHTML = '☀️ Light Mode';
+        localStorage.setItem('githubTheme', 'dark');
+      } else {
+        document.body.classList.add('light');
+        themeBtn.innerHTML = '🌙 Dark Mode';
+        localStorage.setItem('githubTheme', 'light');
+      }
+    }
+
+    const savedTheme = localStorage.getItem('githubTheme');
+    if (savedTheme === 'light') {
+      isDark = false;
+      applyTheme();
+    } else {
+      isDark = true;
+      applyTheme();
+    }
+
+    themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      applyTheme();
+    });
+
+    // load default profile on page load (portfolio showcase)
+    const DEMO_USER = 'Code-art-by-younas';
+    searchUser(DEMO_USER);
+  })();
+</script>
+</body>
+</html>
